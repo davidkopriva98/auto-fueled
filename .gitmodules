@@ -1,0 +1,12 @@
+[submodule "auto-fueled-ui"]
+	path = auto-fueled-ui
+	url = https://github.com/davidkopriva98/auto-fueled-ui.git
+	branch = master
+[submodule "auto-fueled-service"]
+	path = auto-fueled-service
+	url = https://github.com/davidkopriva98/auto-fueled-service.git
+	branch = master
+[submodule "auto-fueled-infra"]
+	path = auto-fueled-infra
+	url = https://github.com/davidkopriva98/auto-fueled-infra.git
+	branch = master
