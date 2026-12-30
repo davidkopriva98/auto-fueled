@@ -150,23 +150,26 @@ Built for the gas station forecourt as much as the desktop. Install AutoFueled d
 AutoFueled runs as a self-contained Docker Compose stack behind Nginx, combining fast static & image caching with stateless SSO pre-authentication.
 
 ```mermaid
-flowchart LR
-    User["Browser / Mobile PWA"] --> Authelia["Authelia SSO (Remote-User)"]
-    Authelia --> Nginx["Nginx Reverse Proxy"]
+flowchart TD
+    User[Browser and Mobile PWA] --> Authelia[Authelia SSO]
+    Authelia --> Nginx[Nginx Reverse Proxy]
 
-    Nginx -->|"/ (SPA + assets)"| UI["Angular 21 UI (Zoneless)"]
-    Nginx -->|"/api/"| API["Spring Boot 4.2 API (Java 25)"]
-    Nginx -->|"/images/ (cached)"| Imgproxy["imgproxy (WebP resize)"]
-    Nginx -->|"/map-tiles/ (cached)"| OSM["OpenStreetMap Tiles"]
+    subgraph Stack[Docker Compose Stack]
+        Nginx -->|SPA and assets| UI[Angular 21 UI]
+        Nginx -->|REST API| API[Spring Boot 4.2 API]
+        Nginx -->|Cached images| Imgproxy[imgproxy WebP]
+        API --> DB[(PostgreSQL 18)]
+        API --> MinIO[(MinIO Silo S3)]
+        Imgproxy --> MinIO
+    end
 
-    API --> DB[("PostgreSQL 18 (Flyway)")]
-    API --> MinIO[("MinIO / Silo S3")]
-    Imgproxy --> MinIO
-
-    API --> Gemini["Google Gemini API (OCR)"]
-    API --> GH["GraphHopper (Routing)"]
-    API --> Nominatim["Nominatim (Geocoding)"]
-    API --> Goriva["Goriva.si (Fuel Prices)"]
+    subgraph External[External Integrations]
+        Nginx -->|Cached map tiles| OSM[OpenStreetMap]
+        API --> Gemini[Google Gemini OCR]
+        API --> GH[GraphHopper Routing]
+        API --> Nominatim[Nominatim Geocoding]
+        API --> Goriva[Goriva.si Fuel Prices]
+    end
 ```
 
 - **Caching & Performance**: Nginx caches both resized `imgproxy` WebP outputs and proxied OpenStreetMap tiles (compliant fair-use `User-Agent`), while keeping the Angular `index.html` shell uncached so releases roll out cleanly.
