@@ -22,6 +22,7 @@
   <p>
     <a href="#-why-autofueled">Overview</a> ·
     <a href="#-feature-showcase">Features</a> ·
+    <a href="#-engineering-highlights">Highlights</a> ·
     <a href="#-architecture">Architecture</a> ·
     <a href="#-repository-structure">Structure</a> ·
     <a href="#-getting-started">Getting Started</a>
@@ -149,6 +150,16 @@ Built for the gas station forecourt as much as the desktop. Install AutoFueled d
 
 ---
 
+## 🛠️ Engineering Highlights
+
+- **Frontend Performance**: Migrated to **zoneless Angular 21**, selective route preloading, `@defer` lazy-loading for OpenLayers and Chart.js, WebP delivery via `imgproxy`, and Lighthouse optimizations with a non-blocking startup shell.
+- **AI Receipt OCR Pipeline**: **Google Gemini** structured-JSON extraction with client-side `<canvas>` resizing, Nominatim city geocoding, and automatic 7-day S3 lifecycle cleanup for temporary receipts.
+- **Backend Analytics & Caching**: **Java 25 / Spring Boot 4.2** aggregated vehicle statistics API with period filtering, Spring Cache with targeted eviction on mutations, and 35 versioned **Flyway** migrations.
+- **Reverse-Proxy Caching & Security**: **Nginx** caching for `imgproxy` WebP outputs and fair-use OpenStreetMap tiles, protected in production by stateless **Authelia** forward authentication (`Remote-User`).
+- **Automated CalVer CI/CD**: GitHub Actions workflows for `YYYY.M.MICRO` releases, GHCR image publishing, release notes, and automatic old-tag pruning.
+
+---
+
 ## 🏗️ Architecture
 
 AutoFueled runs as a self-contained Docker Compose stack behind Nginx, combining fast static & image caching with stateless SSO pre-authentication.
@@ -190,7 +201,7 @@ This umbrella repository links the three AutoFueled repositories as **Git submod
 | :--- | :--- | :--- | :--- |
 | [`auto-fueled-ui`](auto-fueled-ui) | Angular 21 (zoneless), Angular Material 3, OpenLayers, Chart.js, Vitest, PWA | `master` | Responsive Slovenian web UI, receipt scanner client, interactive charts/maps, and service worker |
 | [`auto-fueled-service`](auto-fueled-service) | Spring Boot 4.2, Java 25, Spring Security, PostgreSQL 18, Flyway, MinIO SDK, OkHttp, Gson, Apache Tika | `master` | REST API, vehicle statistics & caching, Gemini OCR, GraphHopper routing, Nominatim & Goriva.si integrations |
-| [`auto-fueled-infra`](auto-fueled-infra) | Docker Compose, Nginx 1.31, PostgreSQL 18, MinIO/Silo, imgproxy, PowerShell/Bash scripts | `master` | Dev/prod Compose stacks, reverse proxy caching config, backup/restore, and database migration scripts |
+| [`auto-fueled-infra`](auto-fueled-infra) *(Private)* | Docker Compose, Nginx 1.31, PostgreSQL 18, MinIO/Silo, imgproxy, PowerShell/Bash scripts | `master` | Dev/prod Compose stacks, reverse proxy caching config, backup/restore, and database migration scripts *(kept private for personal server configuration)* |
 
 ---
 
@@ -217,9 +228,11 @@ git submodule update --init --recursive
 
 ### 2. Configure Environment
 
-Create an `.env` file inside `auto-fueled-infra/` with your database, MinIO/Silo, `imgproxy`, GraphHopper, and optional Gemini OCR credentials (`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`, `MINIO_BUCKET`, `GRAPH_HOPPER_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`).
+> **Note:** The `auto-fueled-infra` submodule is kept **private** because it holds personal home-server configuration. Visitors can browse the full frontend and backend code directly in `auto-fueled-ui` and `auto-fueled-service`.
 
-> **Note:** Leaving `GEMINI_API_KEY` empty still lets the backend start normally; the receipt OCR endpoint returns `503 Service Unavailable` until configured.
+To run the full Docker Compose stack, create an `.env` file with: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`, `MINIO_BUCKET`, `GRAPH_HOPPER_KEY`, `APP_PUBLIC_URL`, and optional `GEMINI_API_KEY` / `GEMINI_MODEL`.
+
+> **Tip:** Leaving `GEMINI_API_KEY` empty still lets the backend start normally; the receipt OCR endpoint returns `503 Service Unavailable` until configured.
 
 ### 3. Run the Stack
 
@@ -252,5 +265,5 @@ Both `auto-fueled-ui` and `auto-fueled-service` use automated **Calendar Version
 ---
 
 <div align="center">
-  <sub>Private repository · Built &amp; self-hosted by David Kopriva</sub>
+  <sub>All Rights Reserved · Published solely for portfolio review — see <a href="LICENSE">LICENSE</a></sub>
 </div>
