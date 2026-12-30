@@ -22,6 +22,7 @@
   <p>
     <a href="#-zakaj-autofueled">Pregled</a> ·
     <a href="#-pregled-funkcionalnosti">Funkcionalnosti</a> ·
+    <a href="#-tehnični-poudarki">Tehnični poudarki</a> ·
     <a href="#-arhitektura">Arhitektura</a> ·
     <a href="#-struktura-repozitorija">Struktura</a> ·
     <a href="#-začetek-uporabe">Začetek uporabe</a>
@@ -149,6 +150,16 @@ Zasnovana za uporabo na bencinski črpalki prav tako kot na namizju. Namestite A
 
 ---
 
+## 🛠️ Tehnični poudarki
+
+- **Zmogljivost čelnega dela (Frontend)**: Selitev na **brezconski (*zoneless*) Angular 21**, selektivno prednalaganje poti, `@defer` leno nalaganje za OpenLayers in Chart.js, protočno pretvarjanje slik v WebP prek `imgproxy` ter optimizacije Lighthouse z neblokirajočim zagonom.
+- **Zajem računov z AI OCR**: Integracija **Google Gemini** s strukturiranim JSON izhodom, zmanjševanjem slik na strani odjemalca prek `<canvas>`, geokodiranjem mest (Nominatim) in samodejnim 7-dnevnim brisanjem začasnih slik v S3.
+- **Zaledna analitika in predpomnjenje**: **Java 25 / Spring Boot 4.2** agregirani API za statistiko vozila s filtriranjem po obdobjih, predpomnjenjem Spring Cache z namenskim razveljavljanjem ob spremembah ter 35 verzioniranimi migracijami **Flyway**.
+- **Predpomnjenje in varnost prek posrednika**: **Nginx** predpomni slike WebP in ploščice OpenStreetMap (skladno s pravili poštene uporabe), medtem ko produkcijo ščiti brezstanjska predavtentikacija **Authelia** (`Remote-User`).
+- **Avtomatiziran CI/CD (CalVer)**: Delovni tokovi GitHub Actions za samodejne izdaje v obliki `YYYY.M.MICRO`, objavo slik Docker v GHCR in čiščenje starih različic.
+
+---
+
 ## 🏗️ Arhitektura
 
 AutoFueled deluje kot samostojen sklad Docker Compose za povratnim posrednikom Nginx, ki združuje hitro predpomnjenje statičnih datotek in slik z brezstanjsko predavtentikacijo SSO.
@@ -190,7 +201,7 @@ Ta krovni repozitorij povezuje tri repozitorije AutoFueled kot **Git podmodule**
 | :--- | :--- | :--- | :--- |
 | [`auto-fueled-ui`](auto-fueled-ui) | Angular 21 (zoneless), Angular Material 3, OpenLayers, Chart.js, Vitest, PWA | `master` | Odziven slovenski spletni vmesnik, odjemalec za skeniranje računov, interaktivni grafi/zemljevidi in service worker |
 | [`auto-fueled-service`](auto-fueled-service) | Spring Boot 4.2, Java 25, Spring Security, PostgreSQL 18, Flyway, MinIO SDK, OkHttp, Gson, Apache Tika | `master` | REST API, statistika vozil in predpomnjenje, Gemini OCR, usmerjanje GraphHopper ter integraciji Nominatim in Goriva.si |
-| [`auto-fueled-infra`](auto-fueled-infra) | Docker Compose, Nginx 1.31, PostgreSQL 18, MinIO/Silo, imgproxy, skripte PowerShell/Bash | `master` | Razvojni/produkcijski skladi Compose, nastavitve predpomnjenja Nginx, varnostno kopiranje/obnova in migracijske skripte |
+| [`auto-fueled-infra`](auto-fueled-infra) *(Zasebno)* | Docker Compose, Nginx 1.31, PostgreSQL 18, MinIO/Silo, imgproxy, skripte PowerShell/Bash | `master` | Razvojni/produkcijski skladi Compose, nastavitve predpomnjenja Nginx, varnostno kopiranje/obnova in migracijske skripte *(ostaja zasebno za osebno konfiguracijo strežnika)* |
 
 ---
 
@@ -217,9 +228,11 @@ git submodule update --init --recursive
 
 ### 2. Nastavitev okoljskih spremenljivk
 
-V mapi `auto-fueled-infra/` ustvarite datoteko `.env` s podatki za bazo, MinIO/Silo, `imgproxy`, GraphHopper in neobvezno Gemini OCR (`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`, `MINIO_BUCKET`, `GRAPH_HOPPER_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`).
+> **Opomba:** Podmodul `auto-fueled-infra` je **zaseben** (vsebuje osebne nastavitve domačega strežnika). Javni obiskovalci lahko neposredno pregledujejo celotno kodo v `auto-fueled-ui` in `auto-fueled-service`.
 
-> **Opomba:** Če pustite `GEMINI_API_KEY` prazen, se zaledni del še vedno normalno zažene; končna točka za OCR računov do nastavitve ključa vrača `503 Service Unavailable`.
+Za celoten sklad Docker Compose ustvarite datoteko `.env` z naslednjimi spremenljivkami: `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`, `MINIO_BUCKET`, `GRAPH_HOPPER_KEY`, `APP_PUBLIC_URL`, ter neobvezno `GEMINI_API_KEY` in `GEMINI_MODEL`.
+
+> **Namig:** Če pustite `GEMINI_API_KEY` prazen, se zaledni del še vedno normalno zažene; končna točka za OCR računov do nastavitve ključa vrača `503 Service Unavailable`.
 
 ### 3. Zagon sklada
 
@@ -252,5 +265,5 @@ Tako `auto-fueled-ui` kot `auto-fueled-service` uporabljata samodejno **koledars
 ---
 
 <div align="center">
-  <sub>Zasebni repozitorij · Razvil in samostojno gosti David Kopriva</sub>
+  <sub>Vse pravice pridržane · Objavljeno izključno za ogled portfelja — glejte <a href="LICENSE">LICENSE</a></sub>
 </div>
